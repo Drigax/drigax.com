@@ -23,7 +23,7 @@ This repository holds the built site only. The React source is the sibling repos
 | --- | --- | --- |
 | `index.html`, `asset-manifest.json`, `favicon.ico`, `robots.txt` | Entry page and build manifest | Generated |
 | `static/js/`, `static/css/` | Bundles with content hashes in their names (`main.<hash>.js`) | Generated |
-| `images/`, `videos/` | Copied from the source repository's `public/` | Generated |
+| `images/`, `showreel/` | Copied from the source repository's `public/` | Generated |
 | `docker/` | `Dockerfile`, `docker-compose.yml` (proxy deployment), `docker-compose-development.yml` (local preview) | Hand-written |
 | `.github/`, `README.md`, `LICENSE.txt` | CI and repository files | Hand-written |
 
@@ -76,5 +76,3 @@ Every push publishes `latest`, on any branch, so push only built, reviewed outpu
 | Issue | Effect |
 | --- | --- |
 | No `.dockerignore` | `COPY ./` puts `docker/`, `.github/`, `LICENSE.txt` and this README into the image |
-| `src/App.test.js` is the Create React App placeholder | It renders `App` without a router and fails with `useRoutes() may be used only in the context of a <Router> component` |
-| `src/pages/about.jsx` references `about.jpg` | No `about.jpg` exists in the source `public/` directory, so the About page image does not load |
