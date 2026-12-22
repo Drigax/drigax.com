@@ -2,27 +2,42 @@ name: ci
 
 on:
   push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: false
 
 jobs:
-  docker:
+  deploy:
     runs-on: ubuntu-latest
     steps:
-      -
-        name: Set up QEMU
-        uses: docker/setup-qemu-action@v3
-      -
-        name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-      -
-        name: Login to Docker Hub
-        uses: docker/login-action@v3
+      - uses: actions/checkout@v4
+
+      - name: Stage the site
+        run: |
+          mkdir -p dist
+          rsync -a --exclude '.git*' --exclude '.vscode' --exclude dist --exclude docker \
+            --exclude README.md --exclude LICENSE.txt ./ dist/
+
+      # Creates the project on first run and fails once it exists; the deploy step fails loudly on any real error.
+      - name: Create the Pages project
+        continue-on-error: true
+        uses: cloudflare/wrangler-action@v3
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-      -
-        name: Build and push
-        uses: docker/build-push-action@v6
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4"
+          command: pages project create drigax --production-branch=master
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
         with:
-          file: ./docker/Dockerfile
-          push: true
-          tags: whoisdrigax/drigax_com:latest
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4"
+          command: pages deploy dist --project-name=drigax --branch=master
